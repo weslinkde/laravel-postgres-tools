@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Weslinkde\PostgresTools\Dumper\Exceptions\DumpFailed;
 use Weslinkde\PostgresTools\Exceptions\CannotCreateConnection;
+use Weslinkde\PostgresTools\Exceptions\CannotStoreSnapshot;
 use Weslinkde\PostgresTools\Snapshot;
 use Weslinkde\PostgresTools\Support\Format;
 use Weslinkde\PostgresTools\Support\PostgresHelper;
@@ -66,7 +67,7 @@ class CreateSnapshot extends Command
                 ),
                 'Creating new snapshot...'
             );
-        } catch (DumpFailed $e) {
+        } catch (DumpFailed|CannotStoreSnapshot $e) {
             error($e->getMessage());
 
             return self::FAILURE;

@@ -15,14 +15,14 @@ class ListSnapshots extends Command
 
     protected $description = 'List all available snapshots.';
 
-    public function handle(): void
+    public function handle(): int
     {
         $snapshots = app(PostgresSnapshotRepository::class)->getAll();
 
         if ($snapshots->isEmpty()) {
             $this->warn('No snapshots found. Run `weslink:snapshot:create` to create snapshots.');
 
-            return;
+            return self::SUCCESS;
         }
 
         $rows = $snapshots->map(fn (Snapshot $snapshot): array => [
@@ -33,5 +33,7 @@ class ListSnapshots extends Command
         ])->toArray();
 
         table(['Name', 'Size', 'Created', 'Path'], $rows);
+
+        return self::SUCCESS;
     }
 }

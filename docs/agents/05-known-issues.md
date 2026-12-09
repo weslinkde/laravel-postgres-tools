@@ -4,12 +4,16 @@ State as of v2.0.0, December 2026. Each item says how sure we are. Re-check agai
 
 ## Open bugs
 
-1. **Temp directory leaks when `pg_dump` fails** (verified in code). `SnapshotFactory::createSnapshotFile()` calls `$directory->delete()` at the end without `finally`. If `dumpToFile()` or `$disk->put()` throws, the temp directory under `temporary_directory_path` stays behind with a partial dump. On one production server, abandoned temp directories of up to 140 MB each had piled up over a year of manual `snapshot:create` runs. Fix: wrap the body in `try { … } finally { $directory->delete(); }` and add a test that forces a dump failure.
-2. **Return value of `$disk->put()` is not checked** (verified in code, same method). With a disk configured `'throw' => false` (the Laravel default), a failed upload to S3 returns `false` and the command still reports success. Check the return value and throw.
-3. **`--disk` in the `snapshot:load` signature does nothing** (verified). The signature contains a bare `--disk` outside braces, which artisan ignores. There is no way to choose the disk per call; it always comes from `postgres-tools.disk`. Either remove the token or implement `{--disk=}`.
-4. **`snapshot:create --compress` does nothing** (verified). `SnapshotFactory` documents the flag as "not used for PostgreSQL custom format"; compression comes from `-Z` in `PG_DUMP_OPTIONS`. Candidate for removal in the next major.
-5. **`weslink:snapshot:list` still has `handle(): void`** (verified). It is the only command that does not return `int`. The behaviour is right (an empty list is exit 0), but it breaks the rule in `CLAUDE.md`; change it to return `self::SUCCESS`.
-6. **Snapshot files are named `.sql` but are custom-format archives** (verified, `SnapshotFactory` line ~45). Users open them in an editor or try `psql < file` and get binary output. Renaming to `.dump` is a breaking change for anyone who looks snapshots up by file name; if you do it, keep `findByName()` able to find old `.sql` files.
+1. **`--disk` in the `snapshot:load` signature does nothing** (verified). The signature contains a bare `--disk` outside braces, which artisan ignores. There is no way to choose the disk per call; it always comes from `postgres-tools.disk`. Either remove the token or implement `{--disk=}`.
+2. **`snapshot:create --compress` does nothing** (verified). `SnapshotFactory` documents the flag as "not used for PostgreSQL custom format"; compression comes from `-Z` in `PG_DUMP_OPTIONS`. Candidate for removal in the next major.
+3. **Snapshot files are named `.sql` but are custom-format archives** (verified, `SnapshotFactory` line ~45). Users open them in an editor or try `psql < file` and get binary output. Renaming to `.dump` is a breaking change for anyone who looks snapshots up by file name; if you do it, keep `findByName()` able to find old `.sql` files.
+
+## Fixed in 2.1.1 (#29)
+
+- `SnapshotFactory::createDump()` removes its temporary directory in `finally`. Before, every failed `pg_dump` left a partial dump under `temporary_directory_path`; on one production server these had piled up to 140 MB each. If you find old leftovers on a server, they are safe to delete.
+- The upload to the snapshot disk is verified: the result of `put()` is checked and the stored size compared with the local dump. A failed or truncated upload throws `CannotStoreSnapshot` and is deleted, unless a snapshot of the same name existed before. A run never deletes a file it did not create.
+- `weslink:snapshot:list` returns `int` like every other command.
+- `tests/CreateSnapshotCommandTest.php` sat outside every suite in `phpunit.xml.dist` and never ran. It is now `tests/Unit/Commands/CreateSnapshotTest.php`. New test files belong under `tests/Unit/` or `tests/Integration/`, or they are silently ignored.
 
 ## Behaviour to watch
 
