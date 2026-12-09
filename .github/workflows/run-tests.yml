@@ -11,7 +11,9 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Pinned rather than ubuntu-latest: the image decides which PostgreSQL client is
+    # preinstalled, and the client has to match the service's major version (see below).
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     strategy:
       fail-fast: true
@@ -19,6 +21,10 @@ jobs:
         php: [8.4, 8.3]
         laravel: [13.*, 12.*]
         stability: [prefer-stable]
+        # Must equal the major version of the image's preinstalled client. A newer
+        # pg_restore sends settings an older server rejects (PG 17+ clients send
+        # `SET transaction_timeout`), and an older pg_dump refuses a newer server.
+        postgres: [18]
         include:
           - laravel: 13.*
             testbench: 11.*
@@ -31,7 +37,7 @@ jobs:
 
     services:
       postgres:
-        image: postgres:16
+        image: postgres:${{ matrix.postgres }}
         env:
           POSTGRES_USER: postgres_tools_test
           POSTGRES_PASSWORD: secret
@@ -75,6 +81,15 @@ jobs:
 
       - name: List Installed Dependencies
         run: composer show -D
+
+      - name: Check that the PostgreSQL client matches the server
+        run: |
+          pg_restore --version
+          client_major="$(pg_restore --version | grep -oE '[0-9]+' | head -n 1)"
+          if [ "$client_major" != "${{ matrix.postgres }}" ]; then
+            echo "::error::PostgreSQL client $client_major does not match server ${{ matrix.postgres }}. Update matrix.postgres to the client shipped with the runner image."
+            exit 1
+          fi
 
       - name: Execute tests
         run: vendor/bin/pest --ci
