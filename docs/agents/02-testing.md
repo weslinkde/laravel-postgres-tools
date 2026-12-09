@@ -12,7 +12,7 @@ Defined in `phpunit.xml.dist`. Pest, Orchestra Testbench, random execution order
 
 `composer docker:test` runs `docker:up`, the integration suite and `docker:down` in one go.
 
-Baseline at v2.0.0 (2026-12-09): **33 unit, 69 integration, 0 skipped**. If you see skips, something is wrong.
+Baseline at 2.1.1 (2026-12-09): **43 unit, 69 integration, 0 skipped**. If you see skips, something is wrong.
 
 Also required before a PR: `composer analyse` (PHPStan level 5, `phpstan-baseline.neon` is empty, keep it that way) and `vendor/bin/pint --test`.
 
@@ -37,6 +37,7 @@ These tests protect the invariants in [03-safety-invariants.md](03-safety-invari
 | `tests/Integration/SnapshotLoadTest.php`: unreadable archive, empty file | Dropping tables before discovering the archive cannot be restored. Asserts exit code 1 **and** that a row in the target table survives |
 | `tests/Unit/Support/PostgresHelperTest.php` (`archiveHeader(1, 99)`) | Version detection. Builds a synthetic `PGDMP` header with an impossible version, so the "client too old" path is tested without installing two Postgres versions |
 | `tests/Unit/SnapshotTest.php` | Truncated streams from remote disks being accepted |
+| `tests/Unit/SnapshotFactoryTest.php` | Temporary dumps left behind on failure; failed or truncated uploads reported as success; an existing same-name snapshot deleted after a failed upload |
 | `tests/Unit/Dumper/PostgresDumperTest.php` | Shell injection: a table name like `users; touch /tmp/pwned` must stay a single argv element |
 | `tests/Unit/Commands/ListDatabasesTest.php` | An unreachable server reported as an empty list instead of a failure |
 | `tests/Unit/Commands/LoadSnapshotTest.php`, `ListSnapshotsTest.php` | Option handling of `snapshot:load` and the "no snapshots" / "not found" paths |

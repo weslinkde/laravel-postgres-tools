@@ -15,7 +15,7 @@ Written for the AI agents and developers who maintain this package after the ori
 ```bash
 composer install
 composer docker:up            # Postgres 16 on 127.0.0.1:5433
-composer test:unit            # 33 tests, no database needed
+composer test:unit            # 43 tests, no database needed
 composer test:integration     # 69 tests, needs the container
 composer analyse              # PHPStan level 5, must stay at 0 errors
 vendor/bin/pint --test        # code style

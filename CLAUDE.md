@@ -67,6 +67,7 @@ composer docker:test  # Run integration tests with Docker
 - Creates snapshots using PostgresDumper
 - Handles disk configuration and snapshot file naming
 - Dispatches CreatingSnapshot and CreatedSnapshot events
+- Dumps into a temporary directory that is removed in `finally`, then copies the dump to the disk and compares the stored size with the local file. A failed or truncated upload throws `CannotStoreSnapshot` and is deleted, unless a snapshot of the same name existed before - never delete a file this run did not create
 
 **PostgresSnapshotRepository** (`src/PostgresSnapshotRepository.php`)
 - Repository for managing snapshot files on configured disk
@@ -167,7 +168,7 @@ Uses Pest PHP for testing with Orchestra Testbench for Laravel package testing e
 - **Integration Tests** (`tests/Integration/`) - Require running PostgreSQL database
 - **Architecture Tests** (`tests/ArchTest.php`) - Enforce package structure
 
-Integration tests need the Docker database (`composer docker:up`, port 5433) and PostgreSQL client binaries of version 16 or newer. Without the database the integration suite fails and skips en masse with 0 assertions: that means "start the container", not "the code is broken". Baseline at v2.0.0: 33 unit and 69 integration tests, 0 skipped. Details in `docs/agents/02-testing.md`.
+Integration tests need the Docker database (`composer docker:up`, port 5433) and PostgreSQL client binaries of version 16 or newer. Without the database the integration suite fails and skips en masse with 0 assertions: that means "start the container", not "the code is broken". Baseline at 2.1.1: 43 unit and 69 integration tests, 0 skipped. Details in `docs/agents/02-testing.md`.
 
 Integration tests extend `IntegrationTestCase` which provides:
 - PostgreSQL availability checks
