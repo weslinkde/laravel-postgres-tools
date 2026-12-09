@@ -1,3 +1,19 @@
+## [2.1.0](https://github.com/weslinkde/laravel-postgres-tools/compare/v2.0.0...v2.1.0) (2026-12-09)
+
+### Features
+
+* drop laravel 11 support ([9e4cade](https://github.com/weslinkde/laravel-postgres-tools/commit/9e4cadeccebc1ced3403cbea1958ec437b7b0dcc))
+
+### Documentation
+
+* add maintainer handbook for agents and developers ([306be06](https://github.com/weslinkde/laravel-postgres-tools/commit/306be068184cc7405240bbd719024a375021e9ea))
+* document the client/target version trap and the new ci setup ([bce8fca](https://github.com/weslinkde/laravel-postgres-tools/commit/bce8fca766c48de76fee412aa50f28adc23c4ed9))
+* explain the client-newer-than-target restore failure in the readme ([4f1b2aa](https://github.com/weslinkde/laravel-postgres-tools/commit/4f1b2aabe6cb200614ec81e702474d70e8cdf0d5))
+
+### CI/CD
+
+* run postgres 18 to match the runner's client ([a726f5b](https://github.com/weslinkde/laravel-postgres-tools/commit/a726f5bddfb6499148b3282bf8979f4e5fd2b0a0))
+
 ## [2.0.0](https://github.com/weslinkde/laravel-postgres-tools/compare/v1.4.0...v2.0.0) (2026-08-28)
 
 ### ⚠ BREAKING CHANGES
