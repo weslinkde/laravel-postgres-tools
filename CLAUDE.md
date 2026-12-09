@@ -179,5 +179,5 @@ Integration tests extend `IntegrationTestCase` which provides:
 - `symfony/process` - For executing PostgreSQL CLI tools
 - `laravel/prompts` - For CLI interactions
 - `illuminate/contracts`, `illuminate/filesystem`, `illuminate/support` - Laravel core
-- Supports Laravel 11, 12, and 13
+- Supports Laravel 12 and 13
 - PHP 8.2+ required
