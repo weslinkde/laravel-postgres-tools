@@ -200,6 +200,14 @@ PG_BIN_PATH=/opt/homebrew/opt/postgresql@16/bin
 
 This path is used for `pg_dump`, `pg_restore`, `psql`, `createdb` and `dropdb` alike.
 
+The client should not be newer than the server you restore **into**, either. A PostgreSQL 17+ `pg_restore` sends `SET transaction_timeout`, which PostgreSQL 16 and older reject, so the restore exits with an error:
+
+```
+pg_restore: error: could not execute query: ERROR:  unrecognized configuration parameter "transaction_timeout"
+```
+
+In short: the server the snapshot came from ≤ the client ≤ the server you load it into, by major version. Run your local database on the same major version as production.
+
 ## Error Handling
 
 Every command exits with a non-zero status when it fails, so scripts and CI can detect problems:
