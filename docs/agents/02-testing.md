@@ -53,8 +53,10 @@ Not covered by an automated test: a real dump from a newer server restored with 
 
 `.github/workflows/run-tests.yml`, on every push that touches PHP, composer or phpunit files:
 
-- Matrix PHP 8.3, 8.4 × Laravel 11 (Testbench 9), 12 (Testbench 10), 13 (Testbench 11). Six jobs, `fail-fast`, 5 minute timeout.
-- Service container `postgres:16` on port 5432. The client binaries come preinstalled on `ubuntu-latest`. **If you raise the service image to 17 or 18, check `pg_dump --version` on the runner first**: an older client cannot dump a newer server, and CI will fail for reasons unrelated to your change.
+- Matrix PHP 8.3, 8.4 × Laravel 12 (Testbench 10), 13 (Testbench 11). Four jobs, `fail-fast`, 5 minute timeout. Laravel 11 was dropped in December 2026 (#30): Packagist lists advisories against every 11.x release and Composer refuses to install them.
+- Runner pinned to `ubuntu-26.04`, service container `postgres:${{ matrix.postgres }}` (currently 18) on port 5432. The client binaries come preinstalled with the runner image (PG 18.7 on Ubuntu 26.04), and **client and server must have the same major version**, see the client rules in [01-local-setup.md](01-local-setup.md). A guard step ("Check that the PostgreSQL client matches the server") fails the job with a clear message when they differ.
+- History: in December 2026, `ubuntu-latest` moved to 26.04 without notice. The PG 18 client then failed every restore against the old `postgres:16` service with `transaction_timeout` errors. When you move to a newer runner image, update `matrix.postgres` in the same commit.
+- Locally, `docker-compose.yml` still runs `postgres:16`, so use a PG 16 client locally. You can raise both to 18 together if you like.
 - PHP 8.2 is allowed by `composer.json` but only covered by the PHPStan workflow, not by tests.
 
 Other workflows:

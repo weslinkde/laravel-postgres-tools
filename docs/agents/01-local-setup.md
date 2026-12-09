@@ -49,6 +49,19 @@ Two ways to fix it:
 1. Put the right client first on `PATH`, e.g. `export PATH="/opt/homebrew/opt/postgresql@16/bin:$PATH"`.
 2. Pin the client for the package: `PG_BIN_PATH=/opt/homebrew/opt/postgresql@16/bin` (config key `postgres-tools.bin_path`). It applies to all five binaries. This is the preferred fix for consumer apps.
 
+### The other direction: client newer than the target server
+
+The client must not be *much* newer than the server you restore **into** either. PostgreSQL 17+ clients send `SET transaction_timeout = 0`, which a PostgreSQL 16 or older server rejects:
+
+```
+pg_restore: error: could not execute query: ERROR:  unrecognized configuration parameter "transaction_timeout"
+pg_restore: warning: errors ignored on restore: 2
+```
+
+The data usually arrives, but `pg_restore` exits with 1, and since 2.0.0 the package treats that as a failure (see [03-safety-invariants.md](03-safety-invariants.md), "No escape hatch"). Reproduced on 2026-12-09 with a PG 18 client against the PG 16 test container.
+
+So the rule in full: **source server ≤ client ≤ target server, by major version**. In practice, run the local database on the same major version as production and use that client. Restoring a dump from a newer production server into an older local server is not supported by PostgreSQL itself.
+
 A client in Docker also works for inspecting a file: `docker run --rm -v "$PWD":/d postgres:18-alpine pg_restore --list /d/<file>`. The package itself only calls native binaries.
 
 ## Workbench
