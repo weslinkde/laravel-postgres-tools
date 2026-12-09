@@ -1,3 +1,9 @@
+## [2.1.1](https://github.com/weslinkde/laravel-postgres-tools/compare/v2.1.0...v2.1.1) (2026-12-09)
+
+### Bug Fixes
+
+* verify snapshot uploads and always clean up the temporary dump ([9df2bdb](https://github.com/weslinkde/laravel-postgres-tools/commit/9df2bdbc4c0267d017d975c4e7c3371f025ce88b))
+
 ## [2.1.0](https://github.com/weslinkde/laravel-postgres-tools/compare/v2.0.0...v2.1.0) (2026-12-09)
 
 ### Features
