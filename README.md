@@ -20,7 +20,7 @@ A Laravel package for PostgreSQL database management, optimized for large databa
 ## Requirements
 
 - PHP 8.2+
-- Laravel 11, 12, or 13
+- Laravel 12 or 13
 - PostgreSQL database
 - PostgreSQL CLI tools (`pg_dump`, `pg_restore`, `createdb`, `dropdb`), at least as new as the server the snapshots come from
 
