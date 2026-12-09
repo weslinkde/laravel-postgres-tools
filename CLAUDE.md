@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a Laravel package that provides PostgreSQL-specific database management tools. It handles large databases (16GB+) with custom snapshot/restore operations and provides utilities for creating, dropping, and cloning PostgreSQL databases.
 
+**Read `docs/agents/README.md` first.** It is the maintainer handbook: local setup and the PostgreSQL client version trap, how to read a test run, the safety invariants behind 2.0.0, the release process, and known open issues. Read `docs/agents/03-safety-invariants.md` before you change any restore, dump or exit-code logic.
+
 ## Development Commands
 
 ### Testing
@@ -102,12 +104,18 @@ All events are in `src/Events/`:
 
 All commands use the `weslink:` namespace:
 
-1. **weslink:snapshot:create** - Creates database dumps using `pg_dump` with compression (`-Z 3 -Fc`)
-2. **weslink:snapshot:load** - Restores dumps using `pg_restore` with parallel jobs support
-3. **weslink:snapshot:delete** - Removes snapshot files from configured disk
-4. **weslink:database:create** - Creates new PostgreSQL databases via `createdb`
-5. **weslink:database:drop** - Drops databases via `dropdb --force` (confirms in production)
-6. **weslink:database:clone** - Clones databases by creating snapshot and restoring to new database
+1. **weslink:snapshot:create** - Creates database dumps using `pg_dump` (custom format, `-Z 3 -Fc`, file name ends in `.sql`)
+2. **weslink:snapshot:load** - Preflights, then restores dumps using `pg_restore` with parallel jobs support
+3. **weslink:snapshot:list** - Lists snapshots on the configured disk
+4. **weslink:snapshot:delete** - Removes snapshot files from configured disk
+5. **weslink:database:create** - Creates new PostgreSQL databases via `createdb`
+6. **weslink:database:drop** - Drops databases via `dropdb --force` (confirms in production)
+7. **weslink:database:clone** - Clones databases by creating a temporary snapshot and restoring it into a new database
+8. **weslink:database:list** - Lists databases with owner and size
+9. **weslink:database:size** - Shows database and table sizes
+10. **weslink:database:vacuum** - Runs `VACUUM ANALYZE`
+11. **weslink:schema:dump** - Dumps the schema only
+12. **weslink:data:dump** - Dumps the data only
 
 Commands use `AsksForSnapshotName` trait for consistent snapshot name handling.
 
@@ -158,6 +166,8 @@ Uses Pest PHP for testing with Orchestra Testbench for Laravel package testing e
 - **Unit Tests** (`tests/Unit/`) - Test individual components with mocks
 - **Integration Tests** (`tests/Integration/`) - Require running PostgreSQL database
 - **Architecture Tests** (`tests/ArchTest.php`) - Enforce package structure
+
+Integration tests need the Docker database (`composer docker:up`, port 5433) and PostgreSQL client binaries of version 16 or newer. Without the database the integration suite fails and skips en masse with 0 assertions: that means "start the container", not "the code is broken". Baseline at v2.0.0: 33 unit and 69 integration tests, 0 skipped. Details in `docs/agents/02-testing.md`.
 
 Integration tests extend `IntegrationTestCase` which provides:
 - PostgreSQL availability checks
