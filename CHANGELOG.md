@@ -1,3 +1,10 @@
+## [2.1.2](https://github.com/weslinkde/laravel-postgres-tools/compare/v2.1.1...v2.1.2) (2026-12-28)
+
+### CI/CD
+
+* use main as the production branch ([209582b](https://github.com/weslinkde/laravel-postgres-tools/commit/209582b55d5a3da82b24475f211f47369101155b))
+* use main as the production branch ([#31](https://github.com/weslinkde/laravel-postgres-tools/issues/31)) ([343600b](https://github.com/weslinkde/laravel-postgres-tools/commit/343600be7db88b5e6366d9509c9903c2895ae4f1))
+
 ## [2.1.1](https://github.com/weslinkde/laravel-postgres-tools/compare/v2.1.0...v2.1.1) (2026-12-09)
 
 ### Bug Fixes
