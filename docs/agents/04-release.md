@@ -4,10 +4,10 @@ Releases are fully automatic. Never tag, bump a version or edit `CHANGELOG.md` b
 
 ## How it works
 
-- `.github/workflows/release.yml` runs `semantic-release` on every push to `master` (config: `.releaserc.json`).
+- `.github/workflows/release.yml` runs `semantic-release` on every push to `main` (config: `.releaserc.json`).
 - It reads the Conventional Commit messages since the last tag, picks the version, writes `CHANGELOG.md`, commits it as `chore(release): X.Y.Z [skip ci]`, tags `vX.Y.Z` and creates a GitHub release. Packagist picks up the tag on its own.
 - The workflow skips commits that start with `chore(release)`, so the release commit does not trigger another release.
-- It runs with the default `GITHUB_TOKEN` and `contents: write`. `master` has no branch protection (checked 2026-12-09); if someone adds protection, the release commit push will fail until the bot is allowed to push.
+- It runs with the default `GITHUB_TOKEN` and `contents: write`. `main` has no branch protection (checked 2026-12-09); if someone adds protection, the release commit push will fail until the bot is allowed to push.
 
 | Commit type | Release |
 |-------------|---------|

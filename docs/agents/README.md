@@ -7,7 +7,7 @@ Written for the AI agents and developers who maintain this package after the ori
 | [01-local-setup.md](01-local-setup.md) | You are setting up the repo or a test fails with a connection or `pg_restore` version error |
 | [02-testing.md](02-testing.md) | You run, write or debug tests, or touch CI |
 | [03-safety-invariants.md](03-safety-invariants.md) | You change anything in `PostgresHelper`, `Snapshot`, `SnapshotFactory`, `PostgresDumper` or a command's exit code. **Read before editing restore code.** |
-| [04-release.md](04-release.md) | You merge to `master` or need to know what version a change produces |
+| [04-release.md](04-release.md) | You merge to `main` or need to know what version a change produces |
 | [05-known-issues.md](05-known-issues.md) | You look for work, or a consumer reports a problem |
 
 ## Five-minute start
